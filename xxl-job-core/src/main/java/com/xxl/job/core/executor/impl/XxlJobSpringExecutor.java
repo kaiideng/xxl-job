@@ -14,6 +14,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.core.MethodIntrospector;
 import org.springframework.core.annotation.AnnotatedElementUtils;
+import javax.annotation.PostConstruct;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -48,7 +49,16 @@ public class XxlJobSpringExecutor extends XxlJobExecutor implements ApplicationC
       */
     @Override
     public void afterSingletonsInstantiated() {
+        // For backward compatibility: keep SmartInitializingSingleton implementation
+        // This will be called for singleton beans
+        startExecutor();
+    }
 
+    /**
+     * PostConstruct method to ensure the executor starts correctly even in @RefreshScope
+     */
+    @PostConstruct
+    public void startExecutor() {
         // scan JobHandler method
         scanJobHandlerMethod(applicationContext);
 

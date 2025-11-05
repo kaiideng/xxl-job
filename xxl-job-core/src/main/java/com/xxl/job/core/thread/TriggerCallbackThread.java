@@ -7,13 +7,16 @@ import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.constant.Const;
 import com.xxl.job.core.executor.XxlJobExecutor;
 import com.xxl.job.core.log.XxlJobFileAppender;
-import com.xxl.tool.core.ArrayTool;
-import com.xxl.tool.core.CollectionTool;
-import com.xxl.tool.core.StringTool;
-import com.xxl.tool.encrypt.Md5Tool;
-import com.xxl.tool.gson.GsonTool;
-import com.xxl.tool.io.FileTool;
-import com.xxl.tool.response.Response;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -277,9 +280,9 @@ public class TriggerCallbackThread {
         for (File callbackLogFile: callbackLogPath.listFiles()) {
             try {
                 // load data
-                String callbackData = FileTool.readString(callbackLogFile.getPath());
-                if (StringTool.isBlank(callbackData)) {
-                    FileTool.delete(callbackLogFile);
+                String callbackData = Files.readString(callbackLogFile.toPath());
+                if (callbackData == null || callbackData.trim().isEmpty()) {
+                    Files.deleteIfExists(callbackLogFile.toPath());
                     continue;
                 }
 
